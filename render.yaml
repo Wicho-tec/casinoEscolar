@@ -1,0 +1,22 @@
+# Blueprint de Render: New > Blueprint > elige este repo.
+services:
+  - type: web
+    name: royal-stake-casino
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: python run.py
+    healthCheckPath: /
+    envVars:
+      - key: APP_SECRET_KEY
+        generateValue: true
+      - key: CONFIAR_CF_CONNECTING_IP
+        value: "1"
+      - key: MP_MODO
+        value: real
+      - key: MP_ACCESS_TOKEN
+        sync: false # se pide en el panel; nunca en git
+      - key: MP_WEBHOOK_SECRET
+        sync: false
+      - key: PUBLIC_BASE_URL
+        sync: false # https://<tu-servicio>.onrender.com

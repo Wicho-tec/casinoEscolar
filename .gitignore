@@ -1,0 +1,33 @@
+# Entorno y secretos (NUNCA subir .env a git)
+.env
+.env.*
+!.env.example
+
+# Base de datos SQLite
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Herramientas locales (cachés con rutas de tu equipo)
+.impeccable/
+.playwright-mcp/
+.claude/settings.local.json
+*.log
