@@ -1,7 +1,8 @@
 """Servidor principal FastAPI - Royal Stake MX (Proyecto Escolar con Fichas Virtuales).
 
 Reglas inquebrantables de arquitectura y seguridad:
-1. SOLO ENTRA DINERO: No existe ningún endpoint ni pantalla de retiro, cobro o canje por dinero.
+1. SOLO SALE LO QUE ENTRÓ: el único "retiro" es la devolución en Mercado Pago de una compra propia
+   acreditada (mismo pago, mismo monto). Las ganancias nunca se convierten en dinero.
 2. SALDO 100% EN SERVIDOR: El navegador jamás envía saldos ni resultados de juegos o pagos.
 3. MERCADO PAGO CHECKOUT PRO SEGURO:
    - Todo secreto/configurable por variables de entorno (.env fuera de git).
@@ -55,8 +56,9 @@ from backend.security import (
 
 COOKIE_NAME = "royal_stake_session"
 LEYENDA_OBLIGATORIA = (
-    "Entiendo que las fichas no tienen valor en dinero, no se pueden retirar ni cambiar por dinero, "
-    "los premios no se pagan en dinero y la compra es final. Soy mayor de 18 años."
+    "Entiendo que las fichas no tienen valor en dinero y los premios no se pagan en dinero. Solo puedo "
+    "pedir la devolución de una compra propia por el mismo monto pagado, si aún tengo esas fichas. "
+    "Soy mayor de 18 años."
 )
 FRONTEND_DIR = Path(__file__).resolve().parent.parent / "frontend"
 USERNAME_RE = re.compile(r"^[a-zA-Z0-9_]{3,24}$")
@@ -1443,7 +1445,7 @@ def create_app(
                     {
                         "id": f"paquete_{pesos}_mxn",
                         "title": f"{fichas:,} Fichas Virtuales - Royal Stake Escolar",
-                        "description": "Fichas virtuales de entretenimiento (no retirables ni canjeables)",
+                        "description": "Fichas virtuales de entretenimiento (premios no canjeables por dinero)",
                         "quantity": 1,
                         "currency_id": "MXN",
                         "unit_price": float(pesos),
@@ -1519,6 +1521,83 @@ def create_app(
                 "compras": [_format_compra(r) for r in rows],
                 "usado_hoy_mxn": usado_hoy,
                 "disponible_hoy_mxn": max(0, s.mp_max_diario_mxn - usado_hoy),
+            }
+        finally:
+            conn.close()
+
+    @application.post("/api/pagos/retirar/{compra_id}")
+    def pagos_retirar_compra(
+        compra_id: str,
+        user: dict[str, Any] = Depends(require_user),
+        s: Settings = Depends(get_settings),
+        mp: MercadoPagoGateway = Depends(get_mp_gateway),
+    ):
+        """Retiro = devolución total en MP de UNA compra propia acreditada.
+        Sale exactamente lo que pagó (mismo pago, mismo monto) y se descuentan sus fichas;
+        las ganancias de juego nunca se convierten en dinero.
+        """
+        if not s.compras_habilitadas:
+            raise HTTPException(status_code=503, detail="Pagos desactivados.")
+        conn = get_connection(s.database_path)
+        try:
+            # 1. Reservar: descontar fichas y marcar 'devuelta' ANTES de llamar a MP,
+            #    así dos peticiones simultáneas no pueden cobrar el mismo pago dos veces.
+            with atomic_transaction(conn):
+                compra = conn.execute(
+                    "SELECT * FROM compras WHERE id = ? AND user_id = ?", (compra_id, user["id"])
+                ).fetchone()
+                if not compra:
+                    raise HTTPException(status_code=404, detail="Compra no encontrada.")
+                if compra["estado"] != "acreditada" or not compra["mp_payment_id"]:
+                    raise HTTPException(status_code=400, detail="Solo se pueden retirar compras acreditadas.")
+                fichas = int(compra["fichas"])
+                saldo = int(conn.execute("SELECT fichas FROM users WHERE id = ?", (user["id"],)).fetchone()["fichas"])
+                if saldo < fichas:
+                    raise HTTPException(
+                        status_code=400,
+                        detail=f"Para retirar ${compra['pesos']} MXN necesitas tener {fichas:,} fichas (tienes {saldo:,}).",
+                    )
+                now = utc_now_iso()
+                conn.execute(
+                    "UPDATE compras SET estado = 'devuelta', refunded_at = ?, updated_at = ? WHERE id = ?",
+                    (now, now, compra_id),
+                )
+                conn.execute("UPDATE users SET fichas = fichas - ? WHERE id = ?", (fichas, user["id"]))
+                _record_ledger(
+                    conn, user_id=user["id"], tipo="retiro_mp", delta=-fichas, saldo_despues=saldo - fichas,
+                    referencia=compra_id, detalle=f"Retiro: devolución de ${compra['pesos']} MXN (pago #{compra['mp_payment_id']})",
+                )
+
+            # 2. Pedir la devolución a MP; si falla, deshacer la reserva.
+            try:
+                mp.refund_payment(str(compra["mp_payment_id"]), s.mp_access_token, f"retiro_{compra_id}")
+            except MercadoPagoAPIError as exc:
+                # Un timeout no dice si MP sí devolvió: preguntar antes de regresar fichas.
+                try:
+                    pago = mp.get_payment(str(compra["mp_payment_id"]), s.mp_access_token) or {}
+                except MercadoPagoAPIError:
+                    pago = {}
+                if str(pago.get("status") or "").lower() in ("refunded", "charged_back"):
+                    return {"fichas": saldo - fichas, "pesos": int(compra["pesos"]),
+                            "message": f"Listo: Mercado Pago te devolverá ${compra['pesos']} MXN."}
+                with atomic_transaction(conn):
+                    conn.execute(
+                        "UPDATE compras SET estado = 'acreditada', refunded_at = NULL, updated_at = ? WHERE id = ?",
+                        (utc_now_iso(), compra_id),
+                    )
+                    conn.execute("UPDATE users SET fichas = fichas + ? WHERE id = ?", (fichas, user["id"]))
+                    nuevo = int(conn.execute("SELECT fichas FROM users WHERE id = ?", (user["id"],)).fetchone()["fichas"])
+                    _record_ledger(
+                        conn, user_id=user["id"], tipo="retiro_revertido", delta=fichas, saldo_despues=nuevo,
+                        referencia=compra_id, detalle="Mercado Pago no aceptó la devolución; fichas regresadas",
+                    )
+                raise HTTPException(status_code=exc.status_code, detail=str(exc)) from exc
+
+            saldo_final = int(conn.execute("SELECT fichas FROM users WHERE id = ?", (user["id"],)).fetchone()["fichas"])
+            return {
+                "fichas": saldo_final,
+                "pesos": int(compra["pesos"]),
+                "message": f"Listo: Mercado Pago te devolverá ${compra['pesos']} MXN al mismo medio de pago.",
             }
         finally:
             conn.close()

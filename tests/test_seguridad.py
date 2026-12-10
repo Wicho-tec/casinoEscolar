@@ -203,3 +203,84 @@ def test_cf_connecting_ip_solo_se_respeta_si_se_activa(tmp_path: Path):
             headers={"CF-Connecting-IP": f"10.0.1.{i}"},
         )
         assert r.status_code == 200, r.text
+
+
+# ---------------------------------------------------------------- Retiro (devolución de compra)
+
+
+def _env_mp(tmp_path: Path, bienvenida: str = "0"):
+    sim = SimulatedMercadoPagoClient()
+    settings = Settings.from_env(
+        {"APP_SECRET_KEY": SECRET, "DATABASE_PATH": str(tmp_path / "ret.db"),
+         "FICHAS_BIENVENIDA": bienvenida, "MP_ACCESS_TOKEN": "TEST-X"}
+    )
+    return TestClient(create_app(settings=settings, mp_client=sim)), sim
+
+
+def _compra_pagada(client: TestClient, sim, h, pesos: int = 50) -> str:
+    cid = client.post("/api/pagos/crear", json={"pesos": pesos, "acepta_terminos": True}, headers=h).json()["compra"]["id"]
+    sim.simulate_payment(external_reference=cid, transaction_amount=float(pesos))
+    assert client.post(f"/api/pagos/verificar/{cid}", headers=h).json()["compra"]["estado"] == "acreditada"
+    return cid
+
+
+def test_retiro_solo_devuelve_lo_comprado_una_vez(tmp_path: Path):
+    client, sim = _env_mp(tmp_path)
+    h = _reg(client)
+    cid = _compra_pagada(client, sim, h)
+    comprado = _saldo(client, h)
+    # Simula que ganó mucho: aun así solo puede retirar la compra, no las ganancias.
+    with sqlite3.connect(tmp_path / "ret.db") as c:
+        c.execute("UPDATE users SET fichas = fichas * 10")
+    r = client.post(f"/api/pagos/retirar/{cid}", headers=h)
+    assert r.status_code == 200 and r.json()["pesos"] == 50
+    assert _saldo(client, h) == comprado * 9
+    assert client.post(f"/api/pagos/retirar/{cid}", headers=h).status_code == 400  # doble retiro
+    pid = next(iter(sim.payments))
+    assert sim.payments[pid]["status"] == "refunded"
+    # El aviso de MP de la devolución no descuenta otra vez.
+    client.post(f"/api/pagos/webhook?data.id={pid}&type=payment")
+    assert _saldo(client, h) == comprado * 9
+
+
+def test_retiro_requiere_fichas_y_compra_propia(tmp_path: Path):
+    client, sim = _env_mp(tmp_path)
+    h = _reg(client)
+    cid = _compra_pagada(client, sim, h)
+    intruso = _reg(client, "intruso")
+    assert client.post(f"/api/pagos/retirar/{cid}", headers=intruso).status_code == 404
+    assert client.post("/api/pagos/retirar/cmp_inventada", headers=h).status_code == 404
+    r = client.post(f"/api/pagos/retirar/{cid}", json={"pesos": 9999}, headers=h)  # el monto del cliente se ignora
+    assert r.status_code == 200 and r.json()["pesos"] == 50
+
+
+def test_retiro_sin_fichas_suficientes_se_rechaza(tmp_path: Path):
+    client, sim = _env_mp(tmp_path)
+    h = _reg(client)
+    cid = _compra_pagada(client, sim, h)
+    with sqlite3.connect(tmp_path / "ret.db") as c:
+        c.execute("UPDATE users SET fichas = 10")  # las perdió jugando
+    assert client.post(f"/api/pagos/retirar/{cid}", headers=h).status_code == 400
+    assert _saldo(client, h) == 10
+
+
+def test_retiro_concurrente_solo_una_devolucion(tmp_path: Path):
+    client, sim = _env_mp(tmp_path)
+    h = _reg(client)
+    cid = _compra_pagada(client, sim, h)
+    with ThreadPoolExecutor(8) as pool:
+        codes = list(pool.map(lambda _: client.post(f"/api/pagos/retirar/{cid}", headers=h).status_code, range(8)))
+    assert codes.count(200) == 1
+    assert _saldo(client, h) == 0
+
+
+def test_retiro_fallido_en_mp_regresa_las_fichas(tmp_path: Path):
+    client, sim = _env_mp(tmp_path)
+    h = _reg(client)
+    cid = _compra_pagada(client, sim, h)
+    antes = _saldo(client, h)
+    sim.fail_refunds = True
+    assert client.post(f"/api/pagos/retirar/{cid}", headers=h).status_code == 502
+    assert _saldo(client, h) == antes
+    sim.fail_refunds = False
+    assert client.post(f"/api/pagos/retirar/{cid}", headers=h).status_code == 200

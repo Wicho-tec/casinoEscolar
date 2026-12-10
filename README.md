@@ -3,7 +3,7 @@
 Plataforma académica de entretenimiento inspirada en el sistema de diseño **dark-slate de Stake.com**, con **Blackjack Originals (3:2)**, **Tragaperras 5×3 de 9 líneas ("Cyber Olympus")**, **Apuestas Deportivas (Sencillas y Parlays con simulador en servidor)** y **Compra de Fichas con Mercado Pago Checkout Pro México**.
 
 > **Regla principal inquebrantable (`SOLO ENTRA DINERO`):**
-> Las fichas son **100% virtuales** y exclusivas para entretenimiento dentro del casino escolar. No existe ningún botón, pantalla ni endpoint para retirar dinero, cobrar premios en efectivo ni canjear fichas por dinero. Las fichas compradas y las de regalo se guardan en el mismo saldo (`users.fichas`).
+> Las fichas son **100% virtuales** y exclusivas para entretenimiento dentro del casino escolar. Regla "solo sale lo que entró": en **Caja → Mis compras** puedes pedir la devolución completa de una compra (Mercado Pago regresa el pago a la misma tarjeta) si todavía tienes esas fichas. Los premios nunca se cobran en dinero. Las fichas compradas y las de regalo se guardan en el mismo saldo (`users.fichas`).
 
 ---
 
@@ -100,7 +100,7 @@ Sigue estos pasos sencillos para probar compras de prueba reales en Sandbox sin 
 
 ### Paso 4: Pagar en una Ventana de Incógnito y presionar "Revisar"
 1. En tu navegador normal entra a `http://localhost:8000`, regístrate en el casino y ve a **💳 Comprar Fichas** (verás la etiqueta amarilla **🧪 MODO DE PRUEBA**).
-2. Elige un paquete (por ejemplo, **$100 MXN → 2,000 Fichas**), marca la casilla obligatoria (+18 / sin retiros) y haz clic en **"Ir a Pagar con Mercado Pago"** *(o regresa y usa el botón **📋 Link Pago** en la tabla "Mis Compras")*.
+2. Elige un paquete (por ejemplo, **$100 MXN → 2,000 Fichas**), marca la casilla obligatoria (+18) y haz clic en **"Ir a Pagar con Mercado Pago"** *(o regresa y usa el botón **📋 Link Pago** en la tabla "Mis Compras")*.
 3. Abre una **Ventana de Incógnito** (`Ctrl + Shift + N`), pega ahí el enlace del Checkout Pro de prueba (`sandbox.mercadopago.com.mx/...`) e **inicia sesión con el Comprador de Prueba** que creaste en el Paso 3 (**NO** con tu cuenta personal real).
 4. Completa el pago usando cualquiera de las [tarjetas de prueba de Mercado Pago México](https://www.mercadopago.com.mx/developers/es/docs/checkout-pro/additional-content/your-integrations/test/cards):
    - Para **Pago Aprobado**: Titular `APRO`, vencimiento futuro (ej. `11/29`), CVV `123`.

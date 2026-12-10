@@ -3,836 +3,424 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ROYAL STAKE MX · Next-Gen Casino &amp; Sportsbook Escolar</title>
+  <title>Royal Stake · Casino escolar</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&family=Outfit:wght@600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600;700&family=Courier+Prime:wght@400;700&family=Permanent+Marker&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/static/css/styles.css" />
 </head>
 <body>
-  <!-- ==================== DEFINICIONES SVG GLOBALES ==================== -->
-  <svg width="0" height="0" style="position:absolute;visibility:hidden" aria-hidden="true">
-    <defs>
-      <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-        <stop offset="0%" stop-color="#fff3bf" />
-        <stop offset="45%" stop-color="#ffbe0b" />
-        <stop offset="100%" stop-color="#d97706" />
-      </linearGradient>
-      <linearGradient id="neonGreenGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-        <stop offset="0%" stop-color="#38ff39" />
-        <stop offset="100%" stop-color="#00b801" />
-      </linearGradient>
-    </defs>
+  <!-- Iconos SVG dibujados (un solo trazo, mismo grosor) -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="i-sound" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></symbol>
+    <symbol id="i-mute" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M17 9l5 6M22 9l-5 6"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
   </svg>
 
-  <!-- Banner superior de verificación automática al volver de Mercado Pago -->
-  <div id="mp-return-banner" class="mp-return-banner hidden">
-    <div class="mp-return-content">
-      <span id="mp-return-icon" class="mp-return-spinner">●</span>
-      <span id="mp-return-text">Verificando el estado de tu compra directamente con la API de Mercado Pago...</span>
-    </div>
-    <button id="mp-return-close" class="btn-icon-sm" title="Cerrar aviso">✕</button>
+  <!-- Aviso al volver de Mercado Pago -->
+  <div id="mp-return-banner" class="return-banner hidden" role="status">
+    <span id="mp-return-icon" class="return-dot">●</span>
+    <span id="mp-return-text">Preguntándole a Mercado Pago por tu compra…</span>
+    <button id="mp-return-close" class="icon-btn" aria-label="Cerrar aviso"><svg class="ico"><use href="#i-x"/></svg></button>
   </div>
 
-  <div class="app-shell">
-    <!-- ==================== SIDEBAR IZQUIERDO PRO (ESTILO STAKE / ROLLBIT) ==================== -->
-    <aside class="left-sidebar">
-      <!-- Switch superior Casino / Deportes -->
-      <div class="sidebar-top-pills">
-        <button class="vertical-pill active" data-goto="lobby" id="pill-casino">
-          <svg class="ico" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
-          <span>CASINO</span>
-        </button>
-        <button class="vertical-pill" data-goto="sports" id="pill-sports">
-          <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 6.36 15.36M3.6 9h16.8M3.6 15h16.8"/></svg>
-          <span>DEPORTES</span>
-        </button>
-      </div>
+  <!-- ==================== BARRA FIJA: LOGO · NAVEGACIÓN · FICHAS · CUENTA ==================== -->
+  <header class="topbar">
+    <div class="topbar-row">
+      <button class="sign" id="brand-home" aria-label="Ir al lobby">
+        <span class="sign-neon">Royal&nbsp;Stake</span>
+        <span class="sign-sub">abierto 24 h · casino escolar</span>
+      </button>
 
-      <nav class="sidebar-nav">
-        <div class="nav-group-label">PLATAFORMA VIP</div>
-        <button class="nav-item active" data-view="lobby">
-          <svg class="ico nav-svg" viewBox="0 0 24 24"><path d="M3 9.5 12 3l9 6.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1V9.5z"/></svg>
-          <span>Lobby Principal</span>
-        </button>
-
-        <button class="nav-item nav-item-cashier" data-view="comprar">
-          <svg class="ico nav-svg" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/></svg>
-          <span>Comprar Fichas</span>
-          <span id="sidebar-test-badge" class="badge-mini badge-warn hidden">PRUEBA</span>
-        </button>
-
-        <div class="nav-group-label">ORIGINALS &amp; SLOTS</div>
-        <button class="nav-item" data-view="blackjack">
-          <svg class="ico nav-svg" viewBox="0 0 24 24"><path d="M12 2C9 6 5 9 5 13a4 4 0 0 0 7 2.6A4 4 0 0 0 19 13c0-4-4-7-7-11z"/><path d="M12 15.6V21M9 21h6"/></svg>
-          <span>Blackjack VIP</span>
-          <span class="badge-mini badge-green">3:2</span>
-        </button>
-
-        <button class="nav-item" data-view="slots">
-          <svg class="ico nav-svg" viewBox="0 0 24 24"><path d="M13 2 3 14h8l-1 8 10-12h-8l1-8z"/></svg>
-          <span>Cyber Olympus</span>
-          <span class="badge-mini badge-hot">100×</span>
-        </button>
-
-        <div class="nav-group-label">SPORTSBOOK PRO</div>
-        <button class="nav-item" data-view="sports" data-sport-filter="all">
-          <svg class="ico nav-svg" viewBox="0 0 24 24"><path d="M6 9H4a2 2 0 0 1-2-2V5h4M18 9h2a2 2 0 0 0 2-2V5h-4M6 4h12v6a6 6 0 0 1-12 0V4zM12 16v4M8 20h8"/></svg>
-          <span>Estadio En Vivo</span>
-          <span class="live-pill-dot">LIVE</span>
-        </button>
-
-        <button class="nav-item nav-sub" data-view="sports" data-sport-filter="futbol">
-          <span class="sport-dot dot-green"></span>
-          <span>Liga MX &amp; UCL</span>
-        </button>
-        <button class="nav-item nav-sub" data-view="sports" data-sport-filter="basquetbol">
-          <span class="sport-dot dot-orange"></span>
-          <span>NBA Básquetbol</span>
-        </button>
-        <button class="nav-item nav-sub" data-view="sports" data-sport-filter="americano">
-          <span class="sport-dot dot-cyan"></span>
-          <span>NFL Americano</span>
-        </button>
-        <button class="nav-item nav-sub" data-view="sports" data-sport-filter="combate">
-          <span class="sport-dot dot-red"></span>
-          <span>Boxeo Estelar</span>
-        </button>
-
-        <div class="nav-group-label">AUDITORÍA</div>
-        <button class="nav-item" data-view="historial">
-          <svg class="ico nav-svg" viewBox="0 0 24 24"><path d="M12 8v4l3 3M3 12a9 9 0 1 0 18 0 9 9 0 0 0-18 0z"/></svg>
-          <span>Historial Servidor</span>
-        </button>
+      <nav class="mainnav" aria-label="Secciones">
+        <button class="nav-item active" data-view="lobby">Lobby</button>
+        <button class="nav-item" data-view="blackjack">Blackjack</button>
+        <button class="nav-item" data-view="slots">Tragamonedas</button>
+        <button class="nav-item" data-view="sports">Deportes</button>
+        <button class="nav-item" data-view="comprar">Caja <span id="sidebar-test-badge" class="tag-test hidden">prueba</span></button>
+        <button class="nav-item" data-view="historial">Movimientos</button>
       </nav>
 
-      <!-- Estado del servidor + Aviso escolar sin retiros -->
-      <div class="sidebar-footer-stack">
-        <div class="rng-status-pill">
-          <span class="status-led"></span>
-          <span>RNG Servidor SHA-256 Activo</span>
+      <div class="wallet" id="wallet-cluster">
+        <div class="balance" title="Tu saldo vive en el servidor">
+          <span class="chip-token" aria-hidden="true"></span>
+          <span id="header-balance" class="num">0</span>
+          <span class="balance-unit">fichas</span>
         </div>
-        <div class="sidebar-legal-box">
-          <div class="legal-title">
-            <svg class="ico-xs" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
-            <span>Solo Entrada · Cero Retiros</span>
-          </div>
-          <p>
-            Proyecto escolar con <strong>fichas 100% virtuales</strong>. No existen retiros, cobros ni canjes por dinero.
-          </p>
-        </div>
-      </div>
-    </aside>
-
-    <!-- ==================== COLUMNA CENTRAL ==================== -->
-    <div class="center-column">
-      <!-- HEADER GLASSMORPHISM -->
-      <header class="top-header">
-        <div class="brand-area" id="brand-home">
-          <div class="brand-emblem">
-            <svg viewBox="0 0 28 28" fill="none">
-              <polygon points="14,2 25,8.5 25,19.5 14,26 3,19.5 3,8.5" fill="rgba(0,231,1,0.14)" stroke="#00e701" stroke-width="2"/>
-              <path d="M9 17.5L11.5 10L14 14.5L16.5 10L19 17.5H9Z" fill="#00e701"/>
-            </svg>
-          </div>
-          <div class="brand-text-wrap">
-            <div class="brand-logo">ROYAL<span>STAKE</span></div>
-            <span class="school-tag">CASINO ESCOLAR MX</span>
-          </div>
-        </div>
-
-        <!-- BILLETERA CENTRAL EN SERVIDOR (SIN BOTÓN DE RETIRO) -->
-        <div class="wallet-cluster" id="wallet-cluster">
-          <div class="wallet-balance-box" title="Saldo protegido 100% en la base de datos del servidor">
-            <span class="chip-token" aria-hidden="true"></span>
-            <span id="header-balance" class="mono-num">0</span>
-            <span class="unit-label">Fichas</span>
-          </div>
-          <button class="btn-wallet-buy" data-goto-view="comprar">
-            <svg class="ico-sm" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
-            <span>Comprar Fichas</span>
-          </button>
-        </div>
-
-        <!-- CONTROLES DE USUARIO -->
-        <div class="header-right">
-          <button id="btn-sound-toggle" class="btn-icon" title="Activar/Silenciar audio sintetizado">
-            🔊
-          </button>
-          <button id="btn-free-bonus" class="btn-bonus hidden" title="Recarga gratuita escolar (+250 fichas cuando tienes menos de 100)">
-            +250 Gratis
-          </button>
-
-          <div id="guest-actions" class="auth-buttons">
-            <button id="btn-open-login" class="btn-ghost">Entrar</button>
-            <button id="btn-open-register" class="btn-green-sm">Registrarse (+1,000)</button>
-          </div>
-
-          <div id="user-actions" class="user-chip hidden">
-            <span class="user-avatar-ring">VIP</span>
-            <span id="header-username" class="username-text">jugador</span>
-            <button id="btn-logout" class="btn-logout" title="Cerrar sesión">Salir</button>
-          </div>
-        </div>
-      </header>
-
-      <!-- TICKER HORIZONTAL EN TIEMPO REAL (ESTILO ROLLBIT / ROOBET) -->
-      <div class="live-ticker-bar">
-        <div class="ticker-badge">
-          <span class="status-led"></span>
-          <span>EN VIVO</span>
-        </div>
-        <div class="ticker-viewport">
-          <div id="live-wins-marquee" class="ticker-track">
-            <!-- Poblado dinámicamente -->
-          </div>
-        </div>
+        <button class="btn btn-amber btn-sm" data-goto-view="comprar">
+          <svg class="ico"><use href="#i-plus"/></svg><span>Fichas</span>
+        </button>
+        <button id="btn-free-bonus" class="btn btn-ghost btn-sm hidden" title="Recarga gratis cuando te quedan menos de 100 fichas">+250 gratis</button>
       </div>
 
-      <!-- CONTENIDO DINÁMICO DE VISTAS -->
-      <main class="main-content">
-
-        <!-- ==================== VISTA 1: LOBBY PRINCIPAL ==================== -->
-        <section id="view-lobby" class="view-section active">
-          <!-- HERO BANNER PANORÁMICO CON ARTE STUDIO HD -->
-          <div class="vip-hero-banner">
-            <div class="vip-hero-bg" style="background-image: url('/static/assets/hero_vip_banner.jpg');"></div>
-            <div class="vip-hero-overlay"></div>
-            <div class="vip-hero-content">
-              <div class="hero-pill-row">
-                <span class="hero-neon-pill">⚡ STAKE &amp; ROLLBIT ARCHITECTURE</span>
-                <span class="hero-glass-pill">SALDO 100% SERVIDOR</span>
-              </div>
-              <h1>Casino &amp; Sportsbook de<br /><span>Nueva Generación</span></h1>
-              <p>
-                Experimenta Blackjack VIP 3:2, Video Slots 5×3 con líneas láser y Parlays en vivo.
-                Recarga fichas con <strong>Mercado Pago Checkout Pro México</strong> bajo arquitectura blindada sin retiros.
-              </p>
-              <div class="hero-actions">
-                <button class="btn-green btn-hero" data-goto-view="blackjack">
-                  <span>Jugar Blackjack VIP</span>
-                </button>
-                <button class="btn-mp-glass btn-hero" data-goto-view="comprar">
-                  <span>Bóveda Mercado Pago MXN</span>
-                </button>
-              </div>
-              <div class="hero-kpis">
-                <div class="kpi-item">
-                  <strong class="mono-num">99.5%</strong>
-                  <span>RTP Blackjack 3:2</span>
-                </div>
-                <div class="kpi-divider"></div>
-                <div class="kpi-item">
-                  <strong class="mono-num">100×</strong>
-                  <span>Multiplicador Slots</span>
-                </div>
-                <div class="kpi-divider"></div>
-                <div class="kpi-item">
-                  <strong class="mono-num">$1 = 20</strong>
-                  <span>Fichas por Peso MXN</span>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- TARJETAS PÓSTER 3:4 ESTILO STAKE ORIGINALS / PRAGMATIC PLAY -->
-          <div class="section-header">
-            <div class="sec-title-wrap">
-              <span class="sec-accent-bar"></span>
-              <h2>Experiencias Exclusivas</h2>
-            </div>
-            <span class="section-sub">Selecciona un título para entrar a la mesa o estadio</span>
-          </div>
-
-          <div class="poster-cards-grid">
-            <!-- Póster 1: Blackjack -->
-            <article class="poster-card" data-goto-view="blackjack">
-              <div class="poster-img" style="background-image: url('/static/assets/card_blackjack.jpg');"></div>
-              <div class="poster-shade"></div>
-              <div class="poster-top-tags">
-                <span class="p-tag tag-emerald">ORIGINAL · 3:2</span>
-                <span class="p-online"><i class="dot-live"></i> S17</span>
-              </div>
-              <div class="poster-play-circle">▶</div>
-              <div class="poster-bottom">
-                <div class="poster-provider">ROYAL ORIGINALS</div>
-                <h3>Blackjack VIP</h3>
-                <p>Mesa de paño imperial, fichas de arcilla y carta oculta en servidor</p>
-              </div>
-            </article>
-
-            <!-- Póster 2: Cyber Olympus Slots -->
-            <article class="poster-card" data-goto-view="slots">
-              <div class="poster-img" style="background-image: url('/static/assets/card_olympus_slots.jpg');"></div>
-              <div class="poster-shade"></div>
-              <div class="poster-top-tags">
-                <span class="p-tag tag-pink">HOT · MAX 100×</span>
-                <span class="p-online"><i class="dot-live"></i> 5×3</span>
-              </div>
-              <div class="poster-play-circle">▶</div>
-              <div class="poster-bottom">
-                <div class="poster-provider">CYBER SLOTS STUDIO</div>
-                <h3>Gates of Cyber Olympus</h3>
-                <p>9 líneas láser, Diamante Wild 100× y Rayo Scatter 50× total</p>
-              </div>
-            </article>
-
-            <!-- Póster 3: Sportsbook -->
-            <article class="poster-card" data-goto-view="sports">
-              <div class="poster-img" style="background-image: url('/static/assets/card_sportsbook.jpg');"></div>
-              <div class="poster-shade"></div>
-              <div class="poster-top-tags">
-                <span class="p-tag tag-blue">PARLAYS · LIVE</span>
-                <span class="p-online"><i class="dot-live"></i> 9 EV</span>
-              </div>
-              <div class="poster-play-circle">▶</div>
-              <div class="poster-bottom">
-                <div class="poster-provider">ROYAL SPORTSBOOK</div>
-                <h3>Deportes &amp; Simulador</h3>
-                <p>Liga MX, Champions, NBA, NFL y Boxeo con resolución instantánea</p>
-              </div>
-            </article>
-
-            <!-- Póster 4: Bóveda Mercado Pago -->
-            <article class="poster-card poster-vault" data-goto-view="comprar">
-              <div class="poster-vault-bg">
-                <div class="vault-orb"></div>
-                <div class="vault-chip-showcase">
-                  <span class="chip-token chip-xl"></span>
-                </div>
-              </div>
-              <div class="poster-shade"></div>
-              <div class="poster-top-tags">
-                <span class="p-tag tag-mp">CHECKOUT PRO MX</span>
-              </div>
-              <div class="poster-play-circle mp-circle">+</div>
-              <div class="poster-bottom">
-                <div class="poster-provider">MERCADO PAGO MÉXICO</div>
-                <h3>Bóveda de Fichas</h3>
-                <p>Paquetes de $50, $100 y $200 MXN verificados vía API oficial</p>
-              </div>
-            </article>
-          </div>
-
-          <!-- CARTELERA RÁPIDA EN EL LOBBY -->
-          <div class="section-header">
-            <div class="sec-title-wrap">
-              <span class="sec-accent-bar bar-blue"></span>
-              <h2>Partidos Estelares en Cartelera</h2>
-            </div>
-            <button class="btn-link" data-goto-view="sports">Abrir Estadio Completo →</button>
-          </div>
-          <div id="lobby-featured-sports" class="sports-list-compact"></div>
-
-          <!-- TABLA DE ACTIVIDAD EN VIVO ESTILO STAKE -->
-          <div class="section-header">
-            <div class="sec-title-wrap">
-              <span class="sec-accent-bar bar-gold"></span>
-              <h2>Actividad Verificada en Servidor</h2>
-            </div>
-            <span class="section-sub">Libro mayor inmutable SQLite</span>
-          </div>
-          <div class="table-card luxury-table-card">
-            <table class="stake-table">
-              <thead>
-                <tr>
-                  <th>Jugador</th>
-                  <th>Juego / Operación</th>
-                  <th>Detalle en Servidor</th>
-                  <th class="text-right">Resultado</th>
-                </tr>
-              </thead>
-              <tbody id="lobby-live-feed">
-                <tr><td colspan="4" class="empty-cell">Listo para registrar las primeras jugadas de la sesión.</td></tr>
-              </tbody>
-            </table>
-          </div>
-        </section>
-
-        <!-- ==================== VISTA 2: BLACKJACK VIP ==================== -->
-        <section id="view-blackjack" class="view-section">
-          <div class="game-frame">
-            <!-- Panel de control izquierdo con fichas de casino físicas -->
-            <div class="game-controls-panel">
-              <div class="panel-title-row">
-                <h3>Blackjack VIP</h3>
-                <span class="badge-mini badge-green">PAGA 3:2</span>
-              </div>
-
-              <label class="field-label">Fichas de Casino (Clic para ajustar apuesta)</label>
-              <div class="clay-chips-rack">
-                <button class="clay-chip chip-25" data-bj-set="25"><span>25</span></button>
-                <button class="clay-chip chip-50" data-bj-set="50"><span>50</span></button>
-                <button class="clay-chip chip-100" data-bj-set="100"><span>100</span></button>
-                <button class="clay-chip chip-250" data-bj-set="250"><span>250</span></button>
-                <button class="clay-chip chip-500" data-bj-set="500"><span>500</span></button>
-              </div>
-
-              <label class="field-label">Importe Exacto de la Mano</label>
-              <div class="stake-input-group">
-                <span class="coin-prefix"><span class="chip-token chip-sm"></span></span>
-                <input type="number" id="bj-bet-input" min="10" max="100000" step="10" value="100" />
-                <button class="input-chip-btn" data-bj-mult="0.5">½</button>
-                <button class="input-chip-btn" data-bj-mult="2">2×</button>
-                <button class="input-chip-btn" data-bj-mult="max">Máx</button>
-              </div>
-
-              <div class="bj-actions-grid">
-                <button id="btn-bj-hit" class="btn-ctrl ctrl-hit" disabled>
-                  <span>PEDIR</span>
-                  <small>Hit (+1 carta)</small>
-                </button>
-                <button id="btn-bj-stand" class="btn-ctrl ctrl-stand" disabled>
-                  <span>PLANTARSE</span>
-                  <small>Stand</small>
-                </button>
-                <button id="btn-bj-double" class="btn-ctrl btn-ctrl-wide ctrl-double" disabled>
-                  <span>DOBLAR APUESTA (2×)</span>
-                  <small>Duplica fichas · Recibe 1 carta final</small>
-                </button>
-              </div>
-
-              <button id="btn-bj-deal" class="btn-green btn-lg-full">
-                Repartir Mano
-              </button>
-
-              <div class="rules-mini-card">
-                <div>• <strong>Blackjack Natural</strong> paga <strong>3 a 2</strong></div>
-                <div>• Crupier pide en 16 y se planta en todo 17</div>
-                <div>• Carta oculta retenida en servidor</div>
-              </div>
-            </div>
-
-            <!-- Mesa de Blackjack con SVG de Paño de Casino de Lujo -->
-            <div class="bj-table-canvas">
-              <svg class="bj-felt-svg" viewBox="0 0 900 560" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-                <path d="M 70,30 Q 450,-10 830,30 Q 890,280 830,530 Q 450,570 70,530 Q 10,280 70,30 Z"
-                      fill="none" stroke="rgba(255,190,11,0.22)" stroke-width="3" />
-                <path d="M 200,195 Q 450,305 700,195"
-                      fill="none" stroke="rgba(255,190,11,0.28)" stroke-width="2" stroke-dasharray="7,7" />
-                <text x="450" y="255" fill="rgba(255,255,255,0.10)" font-size="14" font-family="Outfit, sans-serif" font-weight="800" text-anchor="middle" letter-spacing="4">
-                  BLACKJACK PAYS 3 TO 2
-                </text>
-                <text x="450" y="278" fill="rgba(255,190,11,0.22)" font-size="10.5" font-family="Plus Jakarta Sans, sans-serif" font-weight="700" text-anchor="middle" letter-spacing="2.5">
-                  DEALER MUST DRAW TO 16 AND STAND ON ALL 17s
-                </text>
-                <circle cx="450" cy="495" r="42" fill="rgba(0,0,0,0.18)" stroke="rgba(255,190,11,0.25)" stroke-width="1.8" stroke-dasharray="4,4"/>
-              </svg>
-
-              <div class="bj-shoe-indicator">4 MAZOS · SHA-256</div>
-
-              <div class="bj-hand-zone">
-                <div class="hand-label-row">
-                  <span class="hand-owner">MANO DEL CRUPIER</span>
-                  <span id="bj-dealer-score" class="score-pill">-</span>
-                </div>
-                <div id="bj-dealer-cards" class="cards-row">
-                  <div class="card-placeholder">Presiona «Repartir Mano» para comenzar</div>
-                </div>
-              </div>
-
-              <div id="bj-result-banner" class="bj-result-banner hidden"></div>
-
-              <div class="bj-hand-zone">
-                <div id="bj-player-cards" class="cards-row">
-                  <div class="card-placeholder">Tus cartas aparecerán aquí</div>
-                </div>
-                <div class="hand-label-row">
-                  <span class="hand-owner">TU MANO</span>
-                  <span id="bj-player-score" class="score-pill">-</span>
-                  <span id="bj-active-stake-pill" class="stake-table-pill hidden">100 Fichas</span>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <!-- ==================== VISTA 3: TRAGAPERRAS 5x3 "CYBER OLYMPUS" ==================== -->
-        <section id="view-slots" class="view-section">
-          <div class="game-frame">
-            <div class="game-controls-panel">
-              <div class="panel-title-row">
-                <h3>Cyber Olympus</h3>
-                <span class="badge-mini badge-hot">5×3 · 9 LÍNEAS</span>
-              </div>
-
-              <label class="field-label">Apuesta Total por Giro (Fichas)</label>
-              <div class="stake-input-group">
-                <span class="coin-prefix"><span class="chip-token chip-sm"></span></span>
-                <input type="number" id="slots-bet-input" min="10" max="100000" step="10" value="90" />
-                <button class="input-chip-btn" data-slot-mult="0.5">½</button>
-                <button class="input-chip-btn" data-slot-mult="2">2×</button>
-              </div>
-
-              <div class="quick-chips-row">
-                <button class="chip-preset" data-slot-set="18">18</button>
-                <button class="chip-preset" data-slot-set="45">45</button>
-                <button class="chip-preset" data-slot-set="90">90</button>
-                <button class="chip-preset" data-slot-set="180">180</button>
-              </div>
-
-              <div class="slots-toggles">
-                <label class="toggle-row">
-                  <input type="checkbox" id="slots-turbo" />
-                  <span>⚡ Modo Turbo Instantáneo</span>
-                </label>
-              </div>
-
-              <button id="btn-slots-spin" class="btn-green btn-lg-full btn-spin-glow">
-                GIRAR RODILLOS
-              </button>
-
-              <button id="btn-slots-auto" class="btn-secondary btn-full">
-                Auto-Giro (5 Rondas)
-              </button>
-
-              <div class="paytable-mini">
-                <div class="pt-header">Tabla de Multiplicadores (5 Iguales)</div>
-                <div class="pt-row"><span>💎 Diamante (Wild)</span><strong class="gold-txt">100× línea</strong></div>
-                <div class="pt-row"><span>7️⃣ Siete Imperial</span><strong class="gold-txt">75× línea</strong></div>
-                <div class="pt-row"><span>👑 Corona Real</span><strong>45× línea</strong></div>
-                <div class="pt-row"><span>⚡ Rayo Scatter (5×)</span><strong class="cyan-txt">50× TOTAL</strong></div>
-                <div class="pt-row"><span>🔔 / 🍀 / 🍒</span><strong>25× / 16× / 12×</strong></div>
-              </div>
-            </div>
-
-            <div class="slots-cabinet">
-              <div class="slots-top-marquee">
-                <div class="jackpot-pod pod-gold">
-                  <small>MEGA WILD</small>
-                  <strong class="mono-num">100×</strong>
-                </div>
-                <div class="jackpot-pod pod-purple">
-                  <small>SIETE DE ORO</small>
-                  <strong class="mono-num">75×</strong>
-                </div>
-                <div class="jackpot-pod pod-cyan">
-                  <small>SCATTER RAYO</small>
-                  <strong class="mono-num">50× TOTAL</strong>
-                </div>
-              </div>
-
-              <div id="slots-grid-wrap" class="slots-grid-wrap">
-                <div id="slots-grid" class="slots-grid"></div>
-                <!-- Capa láser SVG para conectar líneas ganadoras -->
-                <svg id="slots-paylines-svg" class="slots-paylines-svg" viewBox="0 0 500 300" preserveAspectRatio="none"></svg>
-
-                <div id="slots-bigwin-overlay" class="slots-bigwin-overlay hidden">
-                  <div class="bigwin-tier" id="slots-bigwin-tier">¡GRAN PREMIO!</div>
-                  <div class="bigwin-amount mono-num" id="slots-bigwin-amount">+0 Fichas</div>
-                </div>
-              </div>
-
-              <div id="slots-status-bar" class="slots-status-bar">
-                <span>Las <strong>9 líneas láser</strong> están activas. Presiona <strong>GIRAR RODILLOS</strong>.</span>
-              </div>
-              <div id="slots-winlines-chips" class="winlines-chips"></div>
-            </div>
-          </div>
-        </section>
-
-        <!-- ==================== VISTA 4: SPORTSBOOK PRO & MATCH TRACKER ==================== -->
-        <section id="view-sports" class="view-section">
-          <!-- LIVE STADIUM MATCH TRACKER (ESTILO BET365 / STAKE) -->
-          <div class="stadium-tracker-banner">
-            <div class="stadium-left">
-              <div class="stadium-top-meta">
-                <span class="live-badge-red">● MATCH CENTER INTERACTIVO</span>
-                <span id="tracker-league">Liga MX · Clásico Joven</span>
-              </div>
-              <div class="stadium-versus-row">
-                <div class="st-team">
-                  <div class="team-crest crest-ame" id="tracker-home-crest">AME</div>
-                  <div>
-                    <div class="st-team-name" id="tracker-home-name">Club América</div>
-                    <small>Local</small>
-                  </div>
-                </div>
-                <div class="st-vs-pill">VS</div>
-                <div class="st-team st-team-right">
-                  <div>
-                    <div class="st-team-name" id="tracker-away-name">Cruz Azul</div>
-                    <small>Visitante</small>
-                  </div>
-                  <div class="team-crest crest-caz" id="tracker-away-crest">CAZ</div>
-                </div>
-              </div>
-              <div class="stadium-bars">
-                <div class="stat-bar-labels">
-                  <span>Presión Ofensiva Previa</span>
-                  <span class="mono-num">54% · 46%</span>
-                </div>
-                <div class="dual-progress">
-                  <div class="dp-fill" style="width:54%"></div>
-                </div>
-              </div>
-            </div>
-
-            <!-- Mini Cancha Vectorial SVG -->
-            <div class="stadium-pitch-box">
-              <svg viewBox="0 0 260 140" class="pitch-svg">
-                <rect x="6" y="6" width="248" height="128" rx="6" fill="#0d3b26" stroke="#22c55e" stroke-width="1.6" stroke-opacity="0.55"/>
-                <line x1="130" y1="6" x2="130" y2="134" stroke="#22c55e" stroke-width="1.4" stroke-opacity="0.45"/>
-                <circle cx="130" cy="70" r="22" fill="none" stroke="#22c55e" stroke-width="1.4" stroke-opacity="0.45"/>
-                <rect x="6" y="38" width="34" height="64" fill="none" stroke="#22c55e" stroke-width="1.4" stroke-opacity="0.45"/>
-                <rect x="220" y="38" width="34" height="64" fill="none" stroke="#22c55e" stroke-width="1.4" stroke-opacity="0.45"/>
-                <path d="M 48,88 Q 95,32 168,58 T 226,68" fill="none" stroke="#00e701" stroke-width="2.2" stroke-dasharray="4,4"/>
-                <circle cx="226" cy="68" r="5" fill="#ffbe0b"/>
-                <circle cx="226" cy="68" r="11" fill="rgba(255,190,11,0.28)"/>
-              </svg>
-              <div class="pitch-caption">Simulación instantánea verificada en servidor</div>
-            </div>
-          </div>
-
-          <!-- Cabecera de pestañas Deportes -->
-          <div class="sports-toolbar">
-            <div class="sport-category-bar" id="sports-cat-bar">
-              <button class="cat-pill active" data-cat="all">Todos (9)</button>
-              <button class="cat-pill" data-cat="futbol">⚽ Fútbol</button>
-              <button class="cat-pill" data-cat="basquetbol">🏀 NBA</button>
-              <button class="cat-pill" data-cat="americano">🏈 NFL</button>
-              <button class="cat-pill" data-cat="combate">🥊 Boxeo</button>
-            </div>
-
-            <div class="sports-mode-tabs">
-              <button class="subtab-btn active" data-sports-tab="markets">Cartelera</button>
-              <button class="subtab-btn" data-sports-tab="mybets">
-                Mis Boletos <span id="mybets-pending-badge" class="count-pill">0</span>
-              </button>
-            </div>
-          </div>
-
-          <!-- Subvista Cartelera -->
-          <div id="sports-panel-markets">
-            <div id="sports-events-container" class="sports-events-list"></div>
-          </div>
-
-          <!-- Subvista Mis Boletos -->
-          <div id="sports-panel-mybets" class="hidden">
-            <div id="my-sports-bets-list" class="mybets-list"></div>
-          </div>
-        </section>
-
-        <!-- ==================== VISTA 5: BÓVEDA MERCADO PAGO CHECKOUT PRO ==================== -->
-        <section id="view-comprar" class="view-section">
-          <div class="cashier-header-card">
-            <div class="cashier-title-group">
-              <div class="cashier-eyebrow">
-                <span class="mp-official-pill">MERCADO PAGO CHECKOUT PRO · MÉXICO</span>
-                <span id="mp-mode-badge" class="badge-test-mode hidden">MODO DE PRUEBA</span>
-              </div>
-              <h2>Bóveda de Recarga de Fichas Virtuales</h2>
-              <p>
-                Pago procesado externamente en Mercado Pago México. Tu tarjeta <strong>jamás</strong> pasa por este servidor.
-                Las fichas son finales, equivalen a las de regalo y <strong>no pueden retirarse ni cambiarse por dinero</strong>.
-              </p>
-
-              <div class="cashier-steps-row">
-                <div class="c-step"><span>1</span> Elige paquete MXN</div>
-                <div class="c-step"><span>2</span> Paga en Mercado Pago</div>
-                <div class="c-step"><span>3</span> Validación API directa</div>
-              </div>
-            </div>
-
-            <div class="conversion-summary-box">
-              <div class="conv-label">Tasa de Conversión Configurada</div>
-              <div class="conv-rate mono-num" id="mp-rate-display">$1 MXN = 20 Fichas</div>
-              <div class="conv-limit" id="mp-daily-limit-display">Disponible hoy: $500 / $500 MXN</div>
-              <div class="limit-progress-track">
-                <div id="mp-limit-bar-fill" class="limit-progress-fill" style="width: 0%"></div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Aviso cuando falta MP_ACCESS_TOKEN -->
-          <div id="mp-disabled-alert" class="alert-box alert-warn hidden">
-            <strong>Compra desactivada temporalmente:</strong>
-            El servidor no detectó <code>MP_ACCESS_TOKEN</code> en el archivo <code>.env</code>.
-            Puedes disfrutar todos los juegos con tus 1,000 fichas de bienvenida o activar tus credenciales de prueba siguiendo el <code>README.md</code>.
-          </div>
-
-          <!-- Paquetes fijos MXN -->
-          <div id="mp-packages-grid" class="packages-grid"></div>
-
-          <!-- Casilla legal obligatoria +18 y sin retiros -->
-          <div class="checkout-confirm-card">
-            <label class="mandatory-consent-label" for="mp-consent-checkbox">
-              <input type="checkbox" id="mp-consent-checkbox" />
-              <span id="mp-consent-text">
-                Entiendo que las fichas no tienen valor en dinero, no se pueden retirar ni cambiar por dinero,
-                los premios no se pagan en dinero y la compra es final. Soy mayor de 18 años.
-              </span>
-            </label>
-
-            <div class="checkout-cta-row">
-              <div class="selected-pkg-summary" id="mp-selected-summary">
-                Selecciona un paquete arriba
-              </div>
-              <button id="btn-mp-pay" class="btn-mp-checkout" disabled>
-                <span>Pagar con Mercado Pago Checkout Pro</span>
-                <small>Redirección encriptada · Moneda MXN →</small>
-              </button>
-            </div>
-          </div>
-
-          <!-- Tabla Mis Compras con botón Revisar -->
-          <div class="section-header">
-            <div class="sec-title-wrap">
-              <span class="sec-accent-bar bar-blue"></span>
-              <h3>Mis Compras de Fichas</h3>
-            </div>
-            <button id="btn-refresh-purchases" class="btn-secondary-sm">Actualizar estado</button>
-          </div>
-          <div class="table-card luxury-table-card">
-            <table class="stake-table">
-              <thead>
-                <tr>
-                  <th>ID Compra</th>
-                  <th>Monto MXN</th>
-                  <th>Fichas</th>
-                  <th>Entorno</th>
-                  <th>Estado</th>
-                  <th>Fecha</th>
-                  <th class="text-right">Verificación</th>
-                </tr>
-              </thead>
-              <tbody id="mp-purchases-tbody">
-                <tr>
-                  <td colspan="7" class="empty-cell">Inicia sesión para consultar y verificar tus compras.</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </section>
-
-        <!-- ==================== VISTA 6: HISTORIAL DE FICHAS ==================== -->
-        <section id="view-historial" class="view-section">
-          <div class="section-header">
-            <div class="sec-title-wrap">
-              <span class="sec-accent-bar"></span>
-              <h2>Libro Contable Personal (Servidor SQLite)</h2>
-            </div>
-            <button id="btn-refresh-ledger" class="btn-secondary-sm">Actualizar</button>
-          </div>
-          <div class="table-card luxury-table-card">
-            <table class="stake-table">
-              <thead>
-                <tr>
-                  <th>Folio</th>
-                  <th>Operación</th>
-                  <th>Detalle Auditado</th>
-                  <th class="text-right">Variación</th>
-                  <th class="text-right">Saldo Posterior</th>
-                </tr>
-              </thead>
-              <tbody id="personal-ledger-tbody">
-                <tr>
-                  <td colspan="5" class="empty-cell">Inicia sesión para inspeccionar tus movimientos en servidor.</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </section>
-
-      </main>
+      <div class="account">
+        <button id="btn-sound-toggle" class="icon-btn" aria-label="Sonido encendido">
+          <svg class="ico"><use href="#i-sound"/></svg>
+        </button>
+        <div id="guest-actions" class="account-guest">
+          <button id="btn-open-login" class="btn btn-ghost btn-sm">Entrar</button>
+          <button id="btn-open-register" class="btn btn-red btn-sm">Abrir cuenta</button>
+        </div>
+        <div id="user-actions" class="account-user hidden">
+          <svg class="ico"><use href="#i-user"/></svg>
+          <span id="header-username" class="username">jugador</span>
+          <button id="btn-logout" class="btn btn-ghost btn-sm">Salir</button>
+        </div>
+      </div>
     </div>
+  </header>
 
-    <!-- ==================== PANEL DERECHO: BOLETO DEPORTIVO PRO ==================== -->
-    <aside class="right-betslip">
-      <div class="betslip-header">
-        <div class="betslip-title">
-          <svg class="ico-sm" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></svg>
-          <span>Boleto Deportivo</span>
-          <span id="betslip-count" class="count-pill">0</span>
-        </div>
-        <button id="btn-clear-slip" class="btn-link-sm hidden">Vaciar</button>
-      </div>
+  <main class="main">
 
-      <div id="betslip-mode-indicator" class="betslip-mode-bar">
-        Selecciona momios para armar tu jugada
-      </div>
-
-      <div id="betslip-items" class="betslip-items">
-        <div class="betslip-empty">
-          <div class="empty-ticket-ring">
-            <svg class="ico-lg" viewBox="0 0 24 24"><path d="M6 9H4a2 2 0 0 1-2-2V5h4M18 9h2a2 2 0 0 0 2-2V5h-4M6 4h12v6a6 6 0 0 1-12 0V4zM12 16v4M8 20h8"/></svg>
-          </div>
-          <p>Sin selecciones activas</p>
-          <small>Combina 2 o más eventos distintos para activar multiplicador <strong>Parlay</strong>.</small>
-        </div>
-      </div>
-
-      <div id="betslip-footer" class="betslip-footer hidden">
-        <label class="field-label">Importe en Fichas</label>
-        <div class="stake-input-group">
-          <span class="coin-prefix"><span class="chip-token chip-sm"></span></span>
-          <input type="number" id="slip-stake-input" min="10" max="100000" step="10" value="100" />
-          <button class="input-chip-btn" data-slip-set="50">50</button>
-          <button class="input-chip-btn" data-slip-set="250">250</button>
-        </div>
-
-        <div class="slip-calc-rows">
-          <div class="calc-row">
-            <span>Momio Combinado</span>
-            <strong id="slip-total-odds" class="mono-num accent-green">1.00×</strong>
-          </div>
-          <div class="calc-row calc-row-highlight">
-            <span>Retorno Potencial</span>
-            <strong id="slip-potential-win" class="mono-num">0 Fichas</strong>
+    <!-- ==================== LOBBY ==================== -->
+    <section id="view-lobby" class="view-section active">
+      <div class="lobby-hero">
+        <div class="lobby-hero-text">
+          <h1>Pásele, pásele.<br />Aquí la casa <em>casi</em> siempre gana.</h1>
+          <p>Tres mesas, fichas de a peso y un aviso honesto: lo que ganes se queda en fichas. Si compraste y te arrepientes, la caja te devuelve exactamente lo que pagaste.</p>
+          <div class="hero-actions">
+            <button class="btn btn-red btn-lg" data-goto-view="blackjack">Sentarme al blackjack</button>
+            <button class="btn btn-ghost btn-lg" data-goto-view="comprar">Ir a la caja</button>
           </div>
         </div>
+        <aside class="cartulina cartulina-tilt" aria-label="Reglas de la casa">
+          <h2>Reglas de la casa</h2>
+          <ol>
+            <li>Al abrir cuenta te regalamos <strong>1,000 fichas</strong>.</li>
+            <li>$1 peso = <strong id="lobby-rate">20</strong> fichas.</li>
+            <li>Solo sale lo que entró: retiras tu compra, no tus premios.</li>
+            <li>Mayores de 18. No se fía.</li>
+          </ol>
+        </aside>
+      </div>
 
-        <button id="btn-place-sports-bet" class="btn-green btn-lg-full">
-          Confirmar Apuesta
+      <h2 class="board-title">Mesas abiertas</h2>
+      <div class="tables-row">
+        <button class="table-board board-felt" data-goto-view="blackjack">
+          <span class="board-name">Blackjack</span>
+          <span class="board-line">Llégale a 21 sin pasarte. Blackjack paga 3 a 2.</span>
+          <span class="board-cta">Sentarme →</span>
+        </button>
+        <button class="table-board board-red" data-goto-view="slots">
+          <span class="board-name">Tragamonedas</span>
+          <span class="board-line">Jálale a la palanca. Tres o más iguales en línea pagan.</span>
+          <span class="board-cta">Jalar →</span>
+        </button>
+        <button class="table-board board-wood" data-goto-view="sports">
+          <span class="board-name">Deportes</span>
+          <span class="board-line">Escoge quién gana, apuesta y se juega el partido al instante.</span>
+          <span class="board-cta">Ver partidos →</span>
         </button>
       </div>
 
-      <!-- Boletos listos para simular en 1 clic -->
-      <div class="pending-mini-section">
-        <div class="pending-mini-header">
-          <span>⚡ Boletos Listos para Simular</span>
+      <div class="lobby-cols">
+        <div>
+          <div class="section-head">
+            <h2 class="board-title">Partidos de hoy</h2>
+            <button class="link-btn" data-goto-view="sports">Todos los partidos →</button>
+          </div>
+          <div id="lobby-featured-sports" class="events-list"></div>
         </div>
-        <div id="sidebar-pending-bets" class="sidebar-pending-list">
-          <div class="muted-mini">No hay boletos pendientes.</div>
+        <div>
+          <h2 class="board-title">Pizarrón de ganadores</h2>
+          <ul id="lobby-live-feed" class="chalkboard">
+            <li class="chalk-empty">Nadie ha ganado todavía. Sé el primero.</li>
+          </ul>
         </div>
       </div>
-    </aside>
-  </div>
+    </section>
 
-  <!-- ==================== MODAL LOGIN / REGISTRO GLASS ==================== -->
-  <div id="auth-modal" class="modal-backdrop hidden">
+    <!-- ==================== BLACKJACK ==================== -->
+    <section id="view-blackjack" class="view-section">
+      <div class="game-layout">
+        <div class="felt bj-felt">
+          <p class="felt-print">Blackjack paga 3 a 2 · El crupier se planta en 17</p>
+
+          <div class="bj-hand">
+            <div class="hand-head">
+              <span class="hand-name">Crupier</span>
+              <span id="bj-dealer-score" class="score">–</span>
+            </div>
+            <div id="bj-dealer-cards" class="cards-row"></div>
+          </div>
+
+          <p id="bj-hint" class="bj-hint">Pon tu apuesta con las fichas y dale a <strong>Repartir</strong>.</p>
+          <div id="bj-result-banner" class="result-stamp hidden"></div>
+
+          <div class="bj-hand">
+            <div id="bj-player-cards" class="cards-row"></div>
+            <div class="hand-head">
+              <span class="hand-name">Tú</span>
+              <span id="bj-player-score" class="score">–</span>
+              <span id="bj-active-stake-pill" class="stake-pill hidden">100 en la mesa</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="rail">
+          <div class="rail-block">
+            <div class="rail-label">Tu apuesta</div>
+            <div class="bet-display"><span id="bj-bet-display" class="num">100</span> fichas</div>
+            <div class="chip-rack" role="group" aria-label="Sumar fichas a la apuesta">
+              <button class="clay-chip c-white" data-bj-add="10">10</button>
+              <button class="clay-chip c-red" data-bj-add="25">25</button>
+              <button class="clay-chip c-green" data-bj-add="50">50</button>
+              <button class="clay-chip c-black" data-bj-add="100">100</button>
+              <button class="clay-chip c-purple" data-bj-add="500">500</button>
+            </div>
+            <div class="bet-tools">
+              <button class="btn btn-ghost btn-sm" data-bj-mult="0.5">Mitad</button>
+              <button class="btn btn-ghost btn-sm" data-bj-mult="2">Doble</button>
+              <button class="btn btn-ghost btn-sm" data-bj-mult="clear">Borrar</button>
+            </div>
+            <input type="hidden" id="bj-bet-input" value="100" />
+          </div>
+
+          <button id="btn-bj-deal" class="btn btn-red btn-lg btn-block">Repartir</button>
+
+          <div class="bj-actions">
+            <button id="btn-bj-hit" class="btn btn-felt" disabled>
+              <span>Pedir carta</span><small>otra carta</small>
+            </button>
+            <button id="btn-bj-stand" class="btn btn-felt" disabled>
+              <span>Me quedo</span><small>juega el crupier</small>
+            </button>
+            <button id="btn-bj-double" class="btn btn-felt btn-wide" disabled>
+              <span>Doblar</span><small>apuesta ×2 y solo una carta más</small>
+            </button>
+          </div>
+
+          <details class="howto">
+            <summary>¿Cómo se juega?</summary>
+            <ul>
+              <li>Las figuras valen 10 y el As vale 1 u 11.</li>
+              <li>Gana quien quede más cerca de 21 sin pasarse.</li>
+              <li>21 con tus dos primeras cartas es Blackjack y paga 3 a 2.</li>
+              <li>El crupier pide hasta tener 17 o más.</li>
+            </ul>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TRAGAMONEDAS ==================== -->
+    <section id="view-slots" class="view-section">
+      <div class="game-layout">
+        <div class="cabinet">
+          <div class="cabinet-marquee" aria-hidden="true">
+            <span class="bulbs"></span>
+            <span class="cabinet-title">La Siete Suerte</span>
+            <span class="bulbs"></span>
+          </div>
+          <div id="slots-grid-wrap" class="reels-window">
+            <div id="slots-grid" class="reels"></div>
+            <svg id="slots-paylines-svg" class="paylines" viewBox="0 0 500 300" preserveAspectRatio="none" aria-hidden="true"></svg>
+            <div id="slots-bigwin-overlay" class="bigwin hidden">
+              <div class="bigwin-tier" id="slots-bigwin-tier">¡Premio gordo!</div>
+              <div class="bigwin-amount num" id="slots-bigwin-amount">+0</div>
+            </div>
+          </div>
+          <div id="slots-status-bar" class="led-strip" role="status">Escoge tu apuesta y jálale.</div>
+          <div id="slots-winlines-chips" class="winlines"></div>
+        </div>
+
+        <div class="rail">
+          <div class="rail-block">
+            <div class="rail-label">Apuesta por jalada</div>
+            <div class="bet-display"><span id="slots-bet-display" class="num">90</span> fichas</div>
+            <div class="seg" role="group" aria-label="Apuesta">
+              <button class="seg-btn" data-slot-set="18">18</button>
+              <button class="seg-btn" data-slot-set="45">45</button>
+              <button class="seg-btn active" data-slot-set="90">90</button>
+              <button class="seg-btn" data-slot-set="180">180</button>
+              <button class="seg-btn" data-slot-set="450">450</button>
+            </div>
+            <input type="hidden" id="slots-bet-input" value="90" />
+          </div>
+
+          <button id="btn-slots-spin" class="lever">
+            <span class="lever-knob" aria-hidden="true"></span>
+            <span>Jalar</span>
+          </button>
+
+          <div class="slots-extra">
+            <button id="btn-slots-auto" class="btn btn-ghost btn-sm">5 jaladas seguidas</button>
+            <label class="check"><input type="checkbox" id="slots-turbo" /> Rápido</label>
+          </div>
+
+          <div class="paytable">
+            <div class="rail-label">Lo que paga (5 iguales en línea)</div>
+            <div id="paytable-rows"></div>
+            <p class="fine">Hay 9 líneas. Tu apuesta se reparte entre ellas. El diamante sustituye cualquier figura menos el rayo; 3 o más rayos en cualquier lugar pagan sobre la apuesta total.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== DEPORTES ==================== -->
+    <section id="view-sports" class="view-section">
+      <ol class="steps-strip">
+        <li><b>1</b> Toca quién crees que gana</li>
+        <li><b>2</b> Pon cuántas fichas</li>
+        <li><b>3</b> Apuesta y juega el partido</li>
+      </ol>
+
+      <div class="sports-layout">
+        <div>
+          <div class="sports-toolbar">
+            <div class="seg" id="sports-cat-bar" role="group" aria-label="Deporte">
+              <button class="seg-btn cat-pill active" data-cat="all">Todos</button>
+              <button class="seg-btn cat-pill" data-cat="futbol">Fútbol</button>
+              <button class="seg-btn cat-pill" data-cat="basquetbol">Básquet</button>
+              <button class="seg-btn cat-pill" data-cat="americano">Americano</button>
+              <button class="seg-btn cat-pill" data-cat="combate">Box</button>
+            </div>
+            <div class="seg" role="group" aria-label="Vista">
+              <button class="seg-btn active" data-sports-tab="markets">Partidos</button>
+              <button class="seg-btn" data-sports-tab="mybets">Mis boletos <span id="mybets-pending-badge" class="count">0</span></button>
+            </div>
+          </div>
+
+          <div id="sports-panel-markets">
+            <div id="sports-events-container" class="events-list"></div>
+          </div>
+          <div id="sports-panel-mybets" class="hidden">
+            <div id="my-sports-bets-list" class="tickets-list"></div>
+          </div>
+        </div>
+
+        <!-- Boleto: columna en escritorio, barra inferior en celular -->
+        <aside class="slip" id="betslip">
+          <div class="slip-head">
+            <span class="slip-title">Tu boleto <span id="betslip-count" class="count">0</span></span>
+            <button id="btn-clear-slip" class="link-btn hidden">Vaciar</button>
+          </div>
+          <div id="betslip-mode-indicator" class="slip-mode">Toca un momio para agregarlo.</div>
+          <div id="betslip-items" class="slip-items"></div>
+
+          <div id="betslip-footer" class="slip-foot hidden">
+            <label class="rail-label" for="slip-stake-input">¿Cuántas fichas?</label>
+            <div class="stake-field">
+              <input type="number" id="slip-stake-input" min="10" max="100000" step="10" value="100" inputmode="numeric" />
+              <button class="btn btn-ghost btn-sm" data-slip-set="50">50</button>
+              <button class="btn btn-ghost btn-sm" data-slip-set="100">100</button>
+              <button class="btn btn-ghost btn-sm" data-slip-set="500">500</button>
+            </div>
+            <div class="slip-math">
+              <div><span>Momio total</span><strong id="slip-total-odds" class="num">1.00</strong></div>
+              <div class="slip-win"><span>Si aciertas cobras</span><strong id="slip-potential-win" class="num">0</strong></div>
+            </div>
+            <button id="btn-place-sports-bet" class="btn btn-red btn-lg btn-block">Apostar</button>
+          </div>
+
+          <div class="slip-pending">
+            <div class="rail-label">Boletos por jugar</div>
+            <div id="sidebar-pending-bets"><p class="fine">Nada pendiente.</p></div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ==================== CAJA (MERCADO PAGO) ==================== -->
+    <section id="view-comprar" class="view-section">
+      <div class="cashier">
+        <div class="cashier-window">
+          <h1 class="page-title">Caja <span id="mp-mode-badge" class="tag-test hidden">modo de prueba</span></h1>
+          <p class="lead">Pagas en Mercado Pago; tu tarjeta nunca pasa por aquí. <span id="mp-rate-display">$1 MXN = 20 fichas</span>.</p>
+
+          <div id="mp-disabled-alert" class="notice notice-warn hidden">
+            La caja está cerrada: el servidor no tiene <code>MP_ACCESS_TOKEN</code>. Puedes seguir jugando con tus fichas de regalo.
+          </div>
+
+          <div id="mp-packages-grid" class="packages" role="radiogroup" aria-label="Paquetes"></div>
+
+          <label class="consent" for="mp-consent-checkbox">
+            <input type="checkbox" id="mp-consent-checkbox" />
+            <span id="mp-consent-text">Entiendo que las fichas no tienen valor en dinero y los premios no se pagan en dinero. Solo puedo pedir la devolución de una compra propia por el mismo monto pagado, si aún tengo esas fichas. Soy mayor de 18 años.</span>
+          </label>
+
+          <div class="pay-row">
+            <div id="mp-selected-summary" class="pay-summary">Escoge un paquete.</div>
+            <button id="btn-mp-pay" class="btn btn-amber btn-lg" disabled>Pagar con Mercado Pago</button>
+          </div>
+          <div class="limit-line">
+            <span id="mp-daily-limit-display">Te quedan $500 de $500 MXN hoy</span>
+            <div class="limit-track"><div id="mp-limit-bar-fill" class="limit-fill" style="width:0%"></div></div>
+          </div>
+        </div>
+
+        <aside class="cartulina">
+          <h2>¿Cómo retiro?</h2>
+          <p>Solo sale lo que entró. Cada compra se devuelve <strong>completa</strong> a la misma tarjeta, si todavía tienes sus fichas.</p>
+          <p class="cartulina-eg">Compraste $50 = 1,000 fichas y ganaste hasta 10,000: puedes retirar tus $50. Las otras 9,000 fichas se quedan para jugar.</p>
+        </aside>
+      </div>
+
+      <div class="section-head">
+        <h2 class="board-title">Mis compras</h2>
+        <button id="btn-refresh-purchases" class="btn btn-ghost btn-sm">Actualizar</button>
+      </div>
+      <div class="ledger-paper">
+        <table class="ledger">
+          <thead>
+            <tr><th>Fecha</th><th>Pagaste</th><th>Fichas</th><th>Estado</th><th class="r">Acciones</th></tr>
+          </thead>
+          <tbody id="mp-purchases-tbody">
+            <tr><td colspan="5" class="empty">Entra a tu cuenta para ver tus compras.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ==================== MOVIMIENTOS ==================== -->
+    <section id="view-historial" class="view-section">
+      <div class="section-head">
+        <h1 class="page-title">Mis movimientos</h1>
+        <button id="btn-refresh-ledger" class="btn btn-ghost btn-sm">Actualizar</button>
+      </div>
+      <div class="ledger-paper">
+        <table class="ledger">
+          <thead>
+            <tr><th>Folio</th><th>Qué pasó</th><th>Detalle</th><th class="r">Fichas</th><th class="r">Saldo</th></tr>
+          </thead>
+          <tbody id="personal-ledger-tbody">
+            <tr><td colspan="5" class="empty">Entra a tu cuenta para ver tus movimientos.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    Proyecto escolar · Cómputo en la Nube · Fichas virtuales sin valor en dinero · +18
+  </footer>
+
+  <!-- ==================== ACCESO ==================== -->
+  <div id="auth-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="auth-modal-title">
     <div class="modal-card">
       <div class="modal-top">
-        <h3 id="auth-modal-title">Acceso VIP Escolar</h3>
-        <button id="btn-close-auth" class="btn-icon-sm">✕</button>
+        <h2 id="auth-modal-title">Entrar</h2>
+        <button id="btn-close-auth" class="icon-btn" aria-label="Cerrar"><svg class="ico"><use href="#i-x"/></svg></button>
       </div>
-
-      <div class="auth-tabs">
-        <button id="tab-auth-login" class="auth-tab active">Iniciar Sesión</button>
-        <button id="tab-auth-register" class="auth-tab">Crear Cuenta (+1,000)</button>
+      <div class="seg seg-full">
+        <button id="tab-auth-login" class="seg-btn active">Ya tengo cuenta</button>
+        <button id="tab-auth-register" class="seg-btn">Abrir cuenta</button>
       </div>
-
       <form id="auth-form">
-        <label class="field-label">Usuario (3 a 24 letras, números o _)</label>
-        <input type="text" id="auth-username" class="modal-input" placeholder="ej. capitan_mx" required minlength="3" maxlength="24" />
-
-        <label class="field-label">Contraseña (mínimo 8 caracteres)</label>
-        <input type="password" id="auth-password" class="modal-input" placeholder="••••••••" required minlength="6" />
-
-        <div id="auth-error" class="form-error hidden"></div>
-
-        <button type="submit" id="btn-auth-submit" class="btn-green btn-lg-full">
-          Entrar al Casino
-        </button>
+        <label class="rail-label" for="auth-username">Usuario</label>
+        <input type="text" id="auth-username" class="field" placeholder="ej. el_tahur" autocomplete="username" required minlength="3" maxlength="24" />
+        <label class="rail-label" for="auth-password">Contraseña (mínimo 8)</label>
+        <input type="password" id="auth-password" class="field" autocomplete="current-password" required minlength="6" />
+        <div id="auth-error" class="notice notice-error hidden" role="alert"></div>
+        <button type="submit" id="btn-auth-submit" class="btn btn-red btn-lg btn-block">Entrar</button>
       </form>
-      <p class="modal-footnote">
-        Recibes 1,000 fichas virtuales gratuitas al registrarte. Entretenimiento escolar sin retiros.
-      </p>
+      <p class="fine">Al abrir cuenta recibes 1,000 fichas de regalo. Letras, números y guion bajo.</p>
     </div>
   </div>
 
-  <!-- CONTENEDOR DE NOTIFICACIONES -->
-  <div id="toast-container" class="toast-container"></div>
+  <div id="toast-container" class="toasts" aria-live="polite"></div>
 
   <script src="/static/js/audio.js"></script>
   <script src="/static/js/fx.js"></script>

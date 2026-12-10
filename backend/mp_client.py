@@ -33,6 +33,11 @@ class MercadoPagoGateway(ABC):
     ) -> list[dict[str, Any]]:
         raise NotImplementedError
 
+    @abstractmethod
+    def refund_payment(self, payment_id: str, access_token: str, idempotency_key: str) -> dict[str, Any]:
+        """Devolución total del pago (POST /v1/payments/{id}/refunds)."""
+        raise NotImplementedError
+
 
 class HttpMercadoPagoClient(MercadoPagoGateway):
     """Cliente real contra https://api.mercadopago.com usando el token secreto del servidor."""
@@ -121,6 +126,22 @@ class HttpMercadoPagoClient(MercadoPagoGateway):
         results = data.get("results")
         return results if isinstance(results, list) else []
 
+    def refund_payment(self, payment_id: str, access_token: str, idempotency_key: str) -> dict[str, Any]:
+        try:
+            with httpx.Client(timeout=self.timeout) as client:
+                resp = client.post(
+                    f"{self.base_url}/v1/payments/{payment_id}/refunds",
+                    json={},
+                    headers=self._headers(access_token, idempotency_key=idempotency_key),
+                )
+        except httpx.RequestError as exc:
+            raise MercadoPagoAPIError(f"No se pudo conectar con Mercado Pago: {exc}", status_code=502) from exc
+        if resp.status_code >= 400:
+            raise MercadoPagoAPIError(
+                f"Mercado Pago rechazó la devolución (HTTP {resp.status_code}).", status_code=502
+            )
+        return resp.json()
+
 
 class SimulatedMercadoPagoClient(MercadoPagoGateway):
     """Simulador en memoria de Mercado Pago (100% sin internet) para pruebas automáticas."""
@@ -130,6 +151,7 @@ class SimulatedMercadoPagoClient(MercadoPagoGateway):
         self.last_preference_payload: Optional[dict[str, Any]] = None
         self.payments: dict[str, dict[str, Any]] = {}
         self._seq = 900000
+        self.fail_refunds = False
 
     def create_preference(self, payload: dict[str, Any], access_token: str) -> dict[str, Any]:
         if not access_token:
@@ -196,3 +218,12 @@ class SimulatedMercadoPagoClient(MercadoPagoGateway):
         ]
         matches.sort(key=lambda item: item.get("date_created", ""), reverse=True)
         return matches
+
+    def refund_payment(self, payment_id: str, access_token: str, idempotency_key: str) -> dict[str, Any]:
+        if not access_token:
+            raise MercadoPagoAPIError("Access token faltante", status_code=401)
+        payment = self.payments.get(str(payment_id))
+        if self.fail_refunds or payment is None or payment["status"] != "approved":
+            raise MercadoPagoAPIError("Pago no reembolsable", status_code=502)
+        payment["status"] = "refunded"
+        return {"id": int(self._seq), "payment_id": payment["id"], "status": "approved"}

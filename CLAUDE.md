@@ -12,7 +12,7 @@ cuentas y otros ataques. Cualquier cambio debe mantener las reglas de abajo y pa
 ## Comandos
 ```powershell
 venv\Scripts\python.exe run.py            # servidor en http://localhost:8000
-venv\Scripts\python.exe -m pytest -q      # 25 pruebas (funcionales + ataques)
+venv\Scripts\python.exe -m pytest -q      # 30 pruebas (funcionales + ataques)
 ```
 
 ## Mapa
@@ -31,7 +31,8 @@ venv\Scripts\python.exe -m pytest -q      # 25 pruebas (funcionales + ataques)
 3. **Todo recurso se filtra por `user["id"]`** del token (manos, boletos, compras, historial). Recurso ajeno → 404/403.
 4. SQL siempre parametrizado (`?`). Nada de f-strings en SQL.
 5. El frontend escapa todo dato dinámico con `escapeHtml` antes de `innerHTML`.
-6. Sin endpoints de retiro/canje (regla "SOLO ENTRA DINERO").
+6. "Solo sale lo que entró": el único retiro es `POST /api/pagos/retirar/{compra_id}` = devolución total en MP de
+   una compra propia acreditada, si el usuario aún tiene sus fichas. Las ganancias nunca salen como dinero.
 7. Pagos: acreditar solo tras consultar a MP (approved + MXN + monto exacto + `external_reference`), idempotente por `mp_payment_id UNIQUE`.
 8. Sesiones: token HMAC + `users.session_version`; logout incrementa la versión (revoca todos los tokens).
 9. Nuevos endpoints sensibles → agregar prueba de ataque en `tests/test_seguridad.py`.

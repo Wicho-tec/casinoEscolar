@@ -31,7 +31,7 @@ window.CasinoFX = (function () {
     ensureCanvas();
     const cx = window.innerWidth * 0.5;
     const cy = window.innerHeight * 0.42;
-    const palette = ["#00e701", "#ffbe0b", "#ffd43b", "#38bdf8", "#1475e1", "#ffffff"];
+    const palette = ["#ffd23a", "#f2a516", "#ff3b2f", "#efe4c8", "#b8231a", "#ffffff"];
 
     for (let i = 0; i < intensity; i++) {
       const angle = Math.random() * Math.PI * 2;

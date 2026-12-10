@@ -6,7 +6,7 @@ Fecha: 2026-12-05 · Alcance: `backend/`, `frontend/`, configuración (`.env.exa
 
 El diseño base ya era sólido: el saldo vive solo en el servidor, todo el azar ocurre en el servidor, los esquemas
 Pydantic rechazan campos extra (`extra="forbid"`), todas las consultas SQL usan parámetros (`?`), los
-movimientos de saldo usan transacciones `BEGIN IMMEDIATE` y no existe ningún endpoint de retiro.
+movimientos de saldo usan transacciones `BEGIN IMMEDIATE` y el único retiro es la devolución en Mercado Pago de una compra propia (ver abajo).
 Aun así se encontraron **8 fallos**, todos corregidos y cubiertos por pruebas en `tests/test_seguridad.py`.
 
 | ID | Severidad | Fallo | Ataque que permitía |
@@ -111,7 +111,12 @@ iframes externos), `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `
 | Inyección SQL en usuario (`x' OR '1'='1`) | 400 — regex de usuario + consultas parametrizadas |
 | XSS en historial/feed | El frontend escapa todo con `escapeHtml` |
 | Webhook falso de Mercado Pago / pago reutilizado / monto distinto | El servidor consulta el pago real a MP; idempotente (pruebas 1–11 originales) |
-| Endpoint `/api/retirar` | No existe (404) |
+| Endpoint `/api/retirar` (retiro libre) | No existe (404) |
+| Retirar ganancias / monto inventado (`{"pesos": 9999}`) | El retiro solo devuelve una compra acreditada completa; el monto sale de la BD, no del cliente |
+| Retirar la compra de otro usuario | 404 (se filtra por `user_id`) |
+| Retirar la misma compra dos veces / 8 peticiones en paralelo | Se reserva en `BEGIN IMMEDIATE` (estado `devuelta` + fichas descontadas) antes de llamar a MP → solo 1 pasa |
+| Retirar sin tener las fichas de esa compra | 400 — saldo ≥ fichas de la compra |
+| MP rechaza la devolución | Se regresan fichas y estado; si fue timeout, se consulta el pago antes de regresar |
 | Abusar de la ventaja de los juegos | RTP tragaperras ≈ 71 % (200 000 giros simulados); momios deportivos con margen de casa (suma de probabilidades > 1); Blackjack S17 3:2 sin split |
 
 ## Cómo verificar
@@ -120,7 +125,7 @@ iframes externos), `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `
 venv\Scripts\python.exe -m pytest -v
 ```
 
-24 pruebas: 13 originales + 11 de ataque en `tests/test_seguridad.py`.
+30 pruebas: 13 originales + 17 de ataque en `tests/test_seguridad.py` (incluye 5 del retiro).
 
 ## Recomendaciones para el despliegue en la nube
 
